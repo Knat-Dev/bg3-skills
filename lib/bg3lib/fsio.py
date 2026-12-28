@@ -49,14 +49,20 @@ def log(msg: str) -> None:
     print(f"[bg3] {msg}", file=sys.stderr, flush=True)
 
 
+_loaded: dict[tuple, object] = {}  # what this process already read, so one command loads each cache once
+
+
 def cached(name: str, deps: list[Path], build: Callable[[], T]) -> T:
     """Pickle `build()` in the cache, keyed on CACHE_VERSION and the mtimes of the files it reads."""
     path = cache_path(f"{name}.pkl")
     key = (CACHE_VERSION, *(int(d.stat().st_mtime) for d in deps))
+    if (path, key) in _loaded:
+        return _loaded[path, key]
     if path.exists():
         with open(path, "rb") as f:
             k, value = pickle.load(f)
         if k == key:
+            _loaded[path, key] = value
             return value
     log(f"building the {name} cache (once per game patch)...")
     t = time.time()
@@ -65,5 +71,6 @@ def cached(name: str, deps: list[Path], build: Callable[[], T]) -> T:
     with open(tmp, "wb") as f:
         pickle.dump((key, value), f)
     os.replace(tmp, path)  # atomic: a killed build never leaves a half-written cache
+    _loaded[path, key] = value
     log(f"{name} cache built in {time.time() - t:.0f}s")
     return value
