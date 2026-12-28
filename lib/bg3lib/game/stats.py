@@ -20,7 +20,7 @@ RARITY = {"Common": 0, "Uncommon": 1, "Rare": 2, "VeryRare": 3, "Legendary": 4}
 
 def _build() -> dict[str, dict[str, str]]:
     entries: dict[str, dict[str, str]] = {}
-    for pak in paks.STAT_PAKS:
+    for pak in paks.CONTENT_PAKS:
         p = paks.package(pak)
         for e in p.entries:
             if "Stats/Generated/Data/" not in e.name or not e.name.endswith(".txt") or not paks.balanced(e):
@@ -42,7 +42,7 @@ def _build() -> dict[str, dict[str, str]]:
 
 @cache
 def entries() -> dict[str, dict[str, str]]:
-    return fsio.cached("stats", [paks.path(p) for p in paks.STAT_PAKS], _build)
+    return fsio.cached("stats", [paks.path(p) for p in paks.CONTENT_PAKS], _build)
 
 
 def chain(name: str) -> list[str]:

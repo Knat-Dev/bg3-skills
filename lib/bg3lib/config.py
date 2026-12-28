@@ -3,7 +3,7 @@
 Resolution order for each setting: environment variable, then the user's config file,
 then a platform default. Nothing else in the package may build these paths.
 
-    BG3_DATA_DIR    the game's Data folder (holds Gustav.pak, Shared.pak, Localization/)
+    BG3_DATA_DIR    the game's Data folder (holds Shared.pak, Gustav.pak, GustavX.pak, Localization/)
     BG3_SAVES_DIR   the Story savegames folder (one sub-folder per save)
     BG3_CACHE_DIR   the only folder this tool writes to
     BG3_CHARACTER   default save-folder prefix (the playthrough's character), optional

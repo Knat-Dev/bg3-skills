@@ -36,4 +36,4 @@ def _build() -> list[Feat]:
 
 @cache
 def feats() -> list[Feat]:
-    return fsio.cached("feats", [paks.path("Shared.pak"), paks.path("Gustav.pak")], _build)
+    return fsio.cached("feats", paks.content_paths(), _build)

@@ -29,7 +29,9 @@ class GameData(unittest.TestCase):
         from bg3lib.game import progression
         sorc = progression.find_class("Sorcerer")
         self.assertEqual({s.display for s in progression.subclasses(sorc.name)},
-                         {"Draconic Bloodline", "Wild Magic", "Storm Sorcery"})
+                         {"Draconic Bloodline", "Wild Magic", "Storm Sorcery", "Shadow Magic"})
+        # Patch 8 subclasses live in GustavX.pak: losing that file drops them silently.
+        self.assertEqual(progression.find_class("Death Domain").parent, "Cleric")
         lvl2, = [s for s in progression.steps_for(sorc) if s.level == 2]
         self.assertIn(("SelectPassives", ["49704931-e47b-4ce6-abc6-dfa7ba640752", "2", "Metamagic"]), lvl2.selectors)
         first = [s for s in progression.steps_for(sorc, multiclass=True) if s.level == 1]

@@ -57,5 +57,16 @@ class Lsx(unittest.TestCase):
         self.assertEqual(lsx.nodes(doc, "Sub")[0].attrs["X"], "2")
 
 
+class Honour(unittest.TestCase):
+    def test_honour_overrides_are_skipped(self):
+        from bg3lib.formats.lspk import Entry
+        from bg3lib.game import paks
+        def ok(name):
+            return paks.balanced(Entry(name, 0, 0, 0, 0, 0))
+        self.assertFalse(ok("Public/Honour/Stats/Generated/Data/Spell_Target.txt"))
+        self.assertFalse(ok("Public/HonourX/Stats/Generated/Data/Spell_Target.txt"))
+        self.assertTrue(ok("Public/GustavX/Stats/Generated/Data/Spell_Target.txt"))
+
+
 if __name__ == "__main__":
     unittest.main()

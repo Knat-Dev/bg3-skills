@@ -13,7 +13,7 @@ MAX_PARENTS = 8
 def _build() -> dict[str, tuple[str, str]]:
     loca = text.table()
     tmpl: dict[str, tuple[str | None, str | None, str | None, str | None]] = {}
-    for pak in paks.STAT_PAKS:
+    for pak in paks.CONTENT_PAKS:
         p = paks.package(pak)
         for e in p.entries:
             if not e.name.endswith("RootTemplates/_merged.lsf") or not paks.balanced(e):
@@ -43,7 +43,7 @@ def _build() -> dict[str, tuple[str, str]]:
 @cache
 def names() -> dict[str, tuple[str, str]]:
     """stats name -> (display name, flavour text)"""
-    return fsio.cached("names", [paks.path(p) for p in paks.STAT_PAKS], _build)
+    return fsio.cached("names", [paks.path(p) for p in paks.CONTENT_PAKS], _build)
 
 
 def display_name(stat: str) -> str:

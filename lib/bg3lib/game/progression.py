@@ -10,8 +10,6 @@ from ..formats import lsx
 from . import paks, text
 
 # Files in load order; a later file's node with the same UUID replaces an earlier one.
-LAYERS = (("Shared.pak", "Public/Shared/"), ("Shared.pak", "Public/SharedDev/"),
-          ("Gustav.pak", "Public/Gustav/"), ("Gustav.pak", "Public/GustavDev/"))
 PROGRESSIONS = "Progressions/Progressions.lsx"
 CLASSES = "ClassDescriptions/ClassDescriptions.lsx"
 SPELL_LISTS = "Lists/SpellLists.lsx"
@@ -22,10 +20,10 @@ _CALL = re.compile(r"(\w+)\(([^)]*)\)")
 
 def layered(rel: str, node_id: str) -> list[lsx.XNode]:
     by_uuid: dict[str, lsx.XNode] = {}
-    for pak, prefix in LAYERS:
+    for pak, module in paks.MODULES:
         p = paks.package(pak)
         try:
-            data = p.read(prefix + rel)
+            data = p.read(f"Public/{module}/{rel}")
         except KeyError:
             continue
         for n in lsx.nodes(data, node_id):
@@ -99,7 +97,7 @@ def _build() -> Data:
 
 @cache
 def data() -> Data:
-    return fsio.cached("progression", [paks.path(p) for p in ("Shared.pak", "Gustav.pak")], _build)
+    return fsio.cached("progression", paks.content_paths(), _build)
 
 
 def find_class(query: str) -> ClassInfo:
