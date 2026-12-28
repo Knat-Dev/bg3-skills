@@ -107,9 +107,12 @@ class Equipment(unittest.TestCase):
                  _item("potion-t", "POTION"), _item("ring-t", "RING_B"),
                  Node("NewAge", -1, {"NewAge": _snapshot()})]
         h = equipment.holdings(nodes)["char-t"]
-        self.assertEqual(h.worn, {"Ring2": "RING_A"})
-        self.assertEqual(dict(h.carried), {"SWORD": 1, "POUCH": 1, "POTION": 1, "RING_B": 1})
-        self.assertEqual(dict(h.story), {"RING_B": 1})
+        item = equipment.Item
+        pouch = item("POUCH", "pouch-t")
+        self.assertEqual(h.worn, {"Ring2": item("RING_A", "ring-t")})
+        self.assertEqual(dict(h.carried), {item("SWORD", "sword-t"): 1, pouch: 1,
+                                           item("POTION", "potion-t", inside=(pouch,)): 1,
+                                           item("RING_B", "ring-t", story=True): 1})
 
     def test_no_snapshot_is_an_error(self):
         with self.assertRaises(ValueError):

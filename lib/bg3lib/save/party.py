@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from ..game import origins
 from . import equipment
+from .equipment import Item
 from .files import Save
 
 AVATAR = "avatar (you)"
@@ -30,9 +31,8 @@ class Member:
     name: str
     pos: tuple[float, float, float]
     node: int                                            # index of its Character node
-    items: dict[str, int] = field(default_factory=dict)  # stats name -> count, worn items not included
-    story: dict[str, int] = field(default_factory=dict)  # the part of items that is story items (can't be sold)
-    worn: dict[str, str] | None = None                   # slot -> stats name; None when it couldn't be read
+    items: dict[Item, int] = field(default_factory=dict)  # item -> count, worn items not included
+    worn: dict[str, Item] | None = None                  # slot -> item; None when it couldn't be read
 
 
 def members(save: Save) -> list[Member]:
@@ -67,9 +67,8 @@ def inventories(save: Save) -> list[Member]:
         if h is None:  # not in the snapshot's player list: worn stays unknown (None)
             missing.append(m)
             continue
-        m.worn = {slot: s for slot, s in h.worn.items() if not _SKIP_ITEMS.search(s)}
-        m.items = {s: c for s, c in h.carried.items() if s and not _SKIP_ITEMS.search(s)}
-        m.story = {s: c for s, c in h.story.items() if s in m.items}
+        m.worn = {slot: i for slot, i in h.worn.items() if not _SKIP_ITEMS.search(i.stats)}
+        m.items = {i: c for i, c in h.carried.items() if not _SKIP_ITEMS.search(i.stats)}
     _by_position(save, missing)
     return party
 
@@ -82,10 +81,10 @@ def _by_position(save: Save, party: list[Member]) -> list[Member]:
             continue
         holder = next((m for m in party if sum((x - y) ** 2 for x, y in zip(p, m.pos)) < SAME_SPOT), None)
         if holder:
-            holder.items[stat] = holder.items.get(stat, 0) + 1
             flags = n.attrs.get("Flags")
-            if isinstance(flags, bytes) and len(flags) > 2 and flags[2] & STORY_BIT:
-                holder.story[stat] = holder.story.get(stat, 0) + 1
+            story = isinstance(flags, bytes) and len(flags) > 2 and bool(flags[2] & STORY_BIT)
+            item = Item(stat, n.attrs.get("CurrentTemplate") or "", story)
+            holder.items[item] = holder.items.get(item, 0) + 1
     return party
 
 

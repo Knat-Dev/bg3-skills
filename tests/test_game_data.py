@@ -44,6 +44,12 @@ class GameData(unittest.TestCase):
         self.assertIn("GreatWeaponMaster_BonusDamage", gwm.passives)
         self.assertTrue(any(f.requirements for f in feats.feats()))
 
+    def test_items_sharing_stats_keep_their_own_names(self):
+        from bg3lib.game import templates
+        name = templates.item_name("51c2ee09-25e3-4872-ab84-e4d6e4af1246", "ARM_ChainShirt_Body_Shar")
+        self.assertEqual(name, "Damaged Dark Justiciar Armour")
+        self.assertEqual(templates.item_name("no-such-template", "MAG_TheThorns_Trident"), "Nyrulna")
+
     def test_trader_pool(self):
         from bg3lib.game import traders
         t, = traders.find("Exxvikyap")

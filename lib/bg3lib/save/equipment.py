@@ -34,11 +34,18 @@ DATA = "game.inventory.v4.DataComponent"
 STORY = "game.item.v0.IsStoryItemComponent"  # traders refuse these; same items as Flags bit 0x20000 on Item nodes
 
 
+@dataclass(frozen=True)
+class Item:
+    stats: str
+    template: str
+    story: bool = False                   # traders refuse it
+    inside: tuple["Item", ...] = ()       # the containers it sits in, outermost first; () = loose in the bag
+
+
 @dataclass
 class Holding:
-    worn: dict[str, str] = field(default_factory=dict)     # slot -> stats name
-    carried: Counter = field(default_factory=Counter)      # stats name -> count, worn items not included
-    story: Counter = field(default_factory=Counter)        # the part of carried that is story items
+    worn: dict[str, Item] = field(default_factory=dict)    # slot -> item
+    carried: Counter = field(default_factory=Counter)      # Item -> count, worn items not included
 
 
 def slot_name(i: int) -> str:
@@ -95,23 +102,22 @@ def holdings(nodes: list[Node]) -> dict[str, Holding]:
         start, end, _primary = struct.unpack_from("<QQQ", owners[owner])
         return [i for i in (b.entity_at(ref) for ref in b.u64s(start, end)) if i is not None]
 
-    def walk(owner: int, h: Holding, depth: int) -> None:
+    def walk(owner: int, h: Holding, inside: tuple[Item, ...]) -> None:
         for inv in inventories(owner):
-            worn = depth == 0 and kinds.get(inv) == EQUIPMENT
-            for slot, item in sorted(members.get(inv, [])):
-                s = stats.get(item) or f"?{templates.get(item, '')}"
+            worn = not inside and kinds.get(inv) == EQUIPMENT
+            for slot, entity in sorted(members.get(inv, [])):
+                template = templates.get(entity, "")
+                item = Item(stats.get(entity) or f"?{template}", template, entity in story, inside)
                 if worn:
-                    h.worn[slot_name(slot)] = s
+                    h.worn[slot_name(slot)] = item
                 else:
-                    h.carried[s] += 1
-                    if item in story:
-                        h.story[s] += 1
-                if depth < MAX_DEPTH:
-                    walk(item, h, depth + 1)
+                    h.carried[item] += 1
+                if len(inside) < MAX_DEPTH:
+                    walk(entity, h, inside + (item,))
 
     out = {}
     for ch in b.entities_with(PLAYER):
         h = Holding()
-        walk(ch, h, 0)
+        walk(ch, h, ())
         out[templates.get(ch, "")] = h
     return out

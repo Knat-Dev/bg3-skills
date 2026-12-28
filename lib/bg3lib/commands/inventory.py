@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 
 from ..game import stats, templates
 from ..save import party
+from ..save.equipment import Item
 from .common import add_save_args, header, save_from
 
 KINDS = ("all", "Armor", "Weapon", "Object")
@@ -14,10 +16,13 @@ def _kind(s: str) -> str:
     return stats.entries().get(s, {}).get("__type", "")
 
 
-def _story_note(story: int, count: int) -> str:
-    if not story:
-        return ""
-    return "  ** story item, can't sell **" if story >= count else f"  ** {story} of {count} are story items, can't sell **"
+def _name(i: Item) -> str:
+    return templates.item_name(i.template, i.stats)
+
+
+def _notes(i: Item) -> str:
+    inside = f"  (inside {' > '.join(_name(c) for c in i.inside)})" if i.inside else ""
+    return inside + ("  ** story item, can't sell **" if i.story else "")
 
 
 def cmd_inv(a: argparse.Namespace) -> None:
@@ -32,23 +37,22 @@ def cmd_inv(a: argparse.Namespace) -> None:
         print(f"\n## {m.name}")
         if m.worn is not None:
             print("  worn:")
-            for slot, s in m.worn.items():
-                if a.kind == "all" or _kind(s) == a.kind:
-                    print(f"    {slot:21} {templates.display_name(s)}  ({stats.rarity(s)})  [{s}]")
+            for slot, i in m.worn.items():
+                if a.kind == "all" or _kind(i.stats) == a.kind:
+                    print(f"    {slot:21} {_name(i)}  ({stats.rarity(i.stats)})  [{i.stats}]")
             print("  carried:")
         else:
             print("  (worn gear unknown: these items are worn or carried)")
-        rows = []
-        for s, count in m.items.items():
-            r = stats.rarity(s)
-            if stats.RARITY.get(r, 0) < floor or (a.kind != "all" and _kind(s) != a.kind):
+        rows: Counter = Counter()  # items that read the same share a line, whatever their templates
+        for i, count in m.items.items():
+            r = stats.rarity(i.stats)
+            if stats.RARITY.get(r, 0) < floor or (a.kind != "all" and _kind(i.stats) != a.kind):
                 continue
-            rows.append((-stats.RARITY.get(r, 0), stats.field(s, "Slot") or "-", templates.display_name(s), r, s, count))
+            rows[-stats.RARITY.get(r, 0), stats.field(i.stats, "Slot") or "-", _name(i), r, i.stats, _notes(i)] += count
         if not rows:
             print(f"    (nothing at {a.min} or above)")
-        for _, slot, name, r, s, count in sorted(rows):
-            print(f"    {r:9} {slot:20} {name}{f' x{count}' if count > 1 else ''}  [{s}]"
-                  + _story_note(m.story.get(s, 0), count))
+        for (_, slot, name, r, s, notes), count in sorted(rows.items()):
+            print(f"    {r:9} {slot:20} {name}{f' x{count}' if count > 1 else ''}  [{s}]{notes}")
 
 
 def register(sub: argparse._SubParsersAction) -> None:
