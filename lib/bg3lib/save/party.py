@@ -16,6 +16,7 @@ from .files import Save
 
 AVATAR = "avatar (you)"
 IN_PARTY = 0x03  # low bits of a party member's first Flags byte
+STORY_BIT = 0x02  # in an Item's third Flags byte
 SAME_SPOT = 0.25  # squared distance (m^2) under which an item counts as carried by a character
 _SKIP_ITEMS = re.compile(r"Camp_|Underwear")  # camp clothes and underwear: never worth listing
 
@@ -30,6 +31,7 @@ class Member:
     pos: tuple[float, float, float]
     node: int                                            # index of its Character node
     items: dict[str, int] = field(default_factory=dict)  # stats name -> count, worn items not included
+    story: dict[str, int] = field(default_factory=dict)  # the part of items that is story items (can't be sold)
     worn: dict[str, str] | None = None                   # slot -> stats name; None when it couldn't be read
 
 
@@ -67,6 +69,7 @@ def inventories(save: Save) -> list[Member]:
             continue
         m.worn = {slot: s for slot, s in h.worn.items() if not _SKIP_ITEMS.search(s)}
         m.items = {s: c for s, c in h.carried.items() if s and not _SKIP_ITEMS.search(s)}
+        m.story = {s: c for s, c in h.story.items() if s in m.items}
     _by_position(save, missing)
     return party
 
@@ -80,6 +83,9 @@ def _by_position(save: Save, party: list[Member]) -> list[Member]:
         holder = next((m for m in party if sum((x - y) ** 2 for x, y in zip(p, m.pos)) < SAME_SPOT), None)
         if holder:
             holder.items[stat] = holder.items.get(stat, 0) + 1
+            flags = n.attrs.get("Flags")
+            if isinstance(flags, bytes) and len(flags) > 2 and flags[2] & STORY_BIT:
+                holder.story[stat] = holder.story.get(stat, 0) + 1
     return party
 
 

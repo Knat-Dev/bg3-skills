@@ -31,12 +31,14 @@ ITEM = "game.item.v0.ItemComponent"
 OWNER = "game.inventory.v0.OwnerComponent"
 MEMBER = "game.inventory.v0.MemberComponent"
 DATA = "game.inventory.v4.DataComponent"
+STORY = "game.item.v0.IsStoryItemComponent"  # traders refuse these; same items as Flags bit 0x20000 on Item nodes
 
 
 @dataclass
 class Holding:
     worn: dict[str, str] = field(default_factory=dict)     # slot -> stats name
     carried: Counter = field(default_factory=Counter)      # stats name -> count, worn items not included
+    story: Counter = field(default_factory=Counter)        # the part of carried that is story items
 
 
 def slot_name(i: int) -> str:
@@ -76,6 +78,7 @@ def holdings(nodes: list[Node]) -> dict[str, Holding]:
     templates = {e: b.string(*struct.unpack_from("<QQ", r)) for e, r in b.component(TEMPLATE).items()}
     stats = _stats_by_entity(b, templates, nodes)
     owners = b.component(OWNER)
+    story = set(b.entities_with(STORY)) if any(t.name == STORY for t in b.types) else set()
     kinds = {}
     for inv, r in b.component(DATA).items():
         ref = struct.unpack_from("<Q", r)[0]
@@ -101,6 +104,8 @@ def holdings(nodes: list[Node]) -> dict[str, Holding]:
                     h.worn[slot_name(slot)] = s
                 else:
                     h.carried[s] += 1
+                    if item in story:
+                        h.story[s] += 1
                 if depth < MAX_DEPTH:
                     walk(item, h, depth + 1)
 

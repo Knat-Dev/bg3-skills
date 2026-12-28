@@ -14,6 +14,12 @@ def _kind(s: str) -> str:
     return stats.entries().get(s, {}).get("__type", "")
 
 
+def _story_note(story: int, count: int) -> str:
+    if not story:
+        return ""
+    return "  ** story item, can't sell **" if story >= count else f"  ** {story} of {count} are story items, can't sell **"
+
+
 def cmd_inv(a: argparse.Namespace) -> None:
     save = save_from(a)
     floor = stats.RARITY[a.min]
@@ -41,7 +47,8 @@ def cmd_inv(a: argparse.Namespace) -> None:
         if not rows:
             print(f"    (nothing at {a.min} or above)")
         for _, slot, name, r, s, count in sorted(rows):
-            print(f"    {r:9} {slot:20} {name}{f' x{count}' if count > 1 else ''}  [{s}]")
+            print(f"    {r:9} {slot:20} {name}{f' x{count}' if count > 1 else ''}  [{s}]"
+                  + _story_note(m.story.get(s, 0), count))
 
 
 def register(sub: argparse._SubParsersAction) -> None:

@@ -14,6 +14,8 @@ Read `${CLAUDE_PLUGIN_ROOT}/docs/rules.md` first.
 - A sell list may only use `carried:` lines. If a member shows "worn gear unknown" (the header says so too),
   first get what that character wears from the player (a character-sheet screenshot or their list) and leave it
   out; if you can't learn it, say so and don't give a sell list.
+- `** story item, can't sell **` marks items traders refuse: leave them out of sell lists and suggest the camp chest.
+  The mark says nothing about what the item is for, so don't speculate about it (spoilers).
 - The camp chest is not included.
 - The avatar shows as `avatar (you)`; companions by their origin name.
 - Only items on party members are listed, so nothing an NPC holds can leak.

@@ -86,6 +86,7 @@ def _snapshot() -> bytes:
     s.add(equipment.OWNER, 24, [0, 5], [struct.pack("<3Q", owned_by_char, owned_by_char + 16, refs[1]),
                                        struct.pack("<3Q", owned_by_pouch, owned_by_pouch + 8, refs[6])])
     s.add(equipment.MEMBER, 8, sorted(member), [struct.pack("<Q", member_rows[e]) for e in sorted(member)])
+    s.add(equipment.STORY, 1, [8], [b"\0"])
     s.add(equipment.DATA, 16, [1, 2, 6], [struct.pack("<QQ", kind_bag, 0xFFFF), struct.pack("<QQ", kind_equip, 19),
                                           struct.pack("<QQ", kind_bag, 0xFFFF)])
     return s.build()
@@ -108,6 +109,7 @@ class Equipment(unittest.TestCase):
         h = equipment.holdings(nodes)["char-t"]
         self.assertEqual(h.worn, {"Ring2": "RING_A"})
         self.assertEqual(dict(h.carried), {"SWORD": 1, "POUCH": 1, "POTION": 1, "RING_B": 1})
+        self.assertEqual(dict(h.story), {"RING_B": 1})
 
     def test_no_snapshot_is_an_error(self):
         with self.assertRaises(ValueError):
