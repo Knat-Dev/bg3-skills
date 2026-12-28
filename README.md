@@ -60,10 +60,14 @@ You rarely call these by name: Claude picks the skill that fits your question.
 
 ## Install
 
-Requires [Claude Code](https://claude.com/claude-code) and Python 3.14 or newer.
+Requires [Claude Code](https://claude.com/claude-code) and Python 3.14 or newer. In Claude Code, run these as
+two separate commands, one after the other:
 
 ```
 /plugin marketplace add Knat-Dev/bg3-skills
+```
+
+```
 /plugin install bg3@bg3-skills
 ```
 
