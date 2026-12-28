@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import argparse
 
-from .commands import build, dialog, inventory, lookup, party, profile, saves, story
+from .commands import build, dialog, inventory, lookup, party, profile, saves, story, trader
 
-COMMANDS = (profile, lookup, dialog, build, party, inventory, story, saves)
+COMMANDS = (profile, lookup, dialog, build, party, inventory, trader, story, saves)
 
 
 def main(argv: list[str] | None = None) -> None:

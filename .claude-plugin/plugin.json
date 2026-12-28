@@ -1,6 +1,6 @@
 {
   "name": "bg3",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Read-only Baldur's Gate 3 facts for Claude: game data (stats, items, classes, feats, dialogue trees with approval), exact combat math, your saves (party, inventory, journal recap, dialogue log), and a player profile with a spoiler policy every skill follows.",
   "keywords": [
     "baldurs-gate-3",

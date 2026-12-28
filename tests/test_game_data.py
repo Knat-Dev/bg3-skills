@@ -44,6 +44,11 @@ class GameData(unittest.TestCase):
         self.assertIn("GreatWeaponMaster_BonusDamage", gwm.passives)
         self.assertTrue(any(f.requirements for f in feats.feats()))
 
+    def test_trader_pool(self):
+        from bg3lib.game import traders
+        t, = traders.find("Exxvikyap")
+        self.assertIn("MAG_Stalker_Gloves", [i for table in t.tables for i in traders.pool(table)])
+
 
 if __name__ == "__main__":
     unittest.main()
