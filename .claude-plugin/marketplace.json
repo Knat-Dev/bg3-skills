@@ -1,0 +1,14 @@
+{
+  "name": "bg3-skills",
+  "owner": {
+    "name": "Knat-Dev"
+  },
+  "description": "Baldur's Gate 3 skills for Claude Code.",
+  "plugins": [
+    {
+      "name": "bg3",
+      "source": "./",
+      "description": "Read-only Baldur's Gate 3 game data and save reader."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+#!/usr/bin/env -S python3 -I
+"""Entry point. Runs isolated (-I) and writes no bytecode, so nothing lands beside the plugin."""
+import sys
+
+sys.dont_write_bytecode = True
+if sys.version_info < (3, 14):
+    sys.exit(f"bg3 needs Python 3.14+ (compression.zstd); this is {sys.version.split()[0]}")
+
+from pathlib import Path  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+from bg3lib.cli import main  # noqa: E402
+
+main()
