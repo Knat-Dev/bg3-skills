@@ -41,7 +41,7 @@ Claude picks the right skill, reads the answer from your install, and tells you 
 | `bg3:dialogue` | What a dialogue option leads to: rolls, approval per companion, class-only options |
 | `bg3:build` | What each class and subclass grants per level, feats, exact combat odds |
 | `bg3:party` | Your party's classes, levels and active statuses, from your newest save |
-| `bg3:inventory` | What each party member carries, and what a trader can stock |
+| `bg3:inventory` | What each party member wears and carries, and what a trader can stock |
 | `bg3:story` | A journal recap of only the steps you reached, and the dialogue log |
 
 You rarely call these by name: Claude picks the skill that fits your question. You can also call one directly,
@@ -139,6 +139,7 @@ $ bg3 class "Storm Sorcery" --levels 6
   which this plugin doesn't use.
 - **Dialogue roll DCs aren't shown.** The game sets them elsewhere, so read the DC off the screen.
 - **English text only**, and the balanced ruleset (Honour mode overrides are skipped).
+- **The camp chest isn't listed**, only what party members wear and carry.
 - **Per-class levels** of a multiclass character aren't in the save summary, only the total and the class order.
 
 ## Development

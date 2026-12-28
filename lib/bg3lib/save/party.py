@@ -1,7 +1,8 @@
-"""Who is in the party, and what each member carries.
+"""Who is in the party, and what each member wears and carries.
 
-An item's saved position equals its holder's, which is how items are matched to who carries them. Items held by NPCs never match, so the
-output can't reveal what anyone else carries.
+Holdings come from the save's entity snapshot (equipment.py), which tells worn from carried. If that can't be read,
+items are matched by position instead: an item's saved position equals its holder's. Either way only party
+members' items are listed, so the output can't reveal what anyone else carries.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import struct
 from dataclasses import dataclass, field
 
 from ..game import origins
+from . import equipment
 from .files import Save
 
 AVATAR = "avatar (you)"
@@ -27,7 +29,8 @@ class Member:
     name: str
     pos: tuple[float, float, float]
     node: int                                            # index of its Character node
-    items: dict[str, int] = field(default_factory=dict)  # stats name -> count
+    items: dict[str, int] = field(default_factory=dict)  # stats name -> count, worn items not included
+    worn: dict[str, str] | None = None                   # slot -> stats name; None when it couldn't be read
 
 
 def members(save: Save) -> list[Member]:
@@ -52,6 +55,23 @@ def members(save: Save) -> list[Member]:
 
 def inventories(save: Save) -> list[Member]:
     party = members(save)
+    try:
+        held = equipment.holdings(save.nodes)
+    except (ValueError, KeyError, IndexError, struct.error):
+        return _by_position(save, party)
+    missing = []
+    for m in party:
+        h = held.get(save.nodes[m.node].attrs.get("CurrentTemplate") or "")
+        if h is None:  # not in the snapshot's player list: worn stays unknown (None)
+            missing.append(m)
+            continue
+        m.worn = {slot: s for slot, s in h.worn.items() if not _SKIP_ITEMS.search(s)}
+        m.items = {s: c for s, c in h.carried.items() if s and not _SKIP_ITEMS.search(s)}
+    _by_position(save, missing)
+    return party
+
+
+def _by_position(save: Save, party: list[Member]) -> list[Member]:
     for n in save.nodes:
         stat, p = n.attrs.get("Stats"), _pos(n.attrs.get("Translate"))
         # Level "" = not placed in a level, i.e. inside some inventory

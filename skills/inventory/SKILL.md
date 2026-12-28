@@ -1,6 +1,6 @@
 ---
 name: inventory
-description: What each Baldur's Gate 3 party member carries (from the newest save), and what a trader can stock (from the game files). Use for keep-or-sell advice, finding who holds an item, planning gear swaps, and checking a trader before buying.
+description: What each Baldur's Gate 3 party member wears and carries (from the newest save), and what a trader can stock (from the game files). Use for keep-or-sell advice, finding who holds an item, planning gear swaps, and checking a trader before buying.
 allowed-tools: Bash("${CLAUDE_PLUGIN_ROOT}/bin/bg3" *)
 ---
 
@@ -8,11 +8,13 @@ Read `${CLAUDE_PLUGIN_ROOT}/docs/rules.md` first.
 
 `"${CLAUDE_PLUGIN_ROOT}/bin/bg3" inv [--min Rare] [--kind Armor|Weapon|Object]`
 
-- Groups items by party member, rarity first, with display name and stats name (feed it to the `lookup` skill).
-- It does not mark which items are worn (the save stores that in a block this tool can't read yet), and it skips
-  the camp chest. So never give a sell list from it alone: first get what each character is wearing from the
-  player (a character-sheet screenshot or their list), then leave every worn item out. If you can't learn it, say
-  so and don't give a sell list.
+- For each party member: `worn:` lists every equipped item by slot (any rarity; underwear and camp clothes
+  left out), then `carried:` lists the rest of what they hold, pouches and backpacks included, rarity first, with
+  display name and stats name (feed it to the `lookup` skill). Worn items never appear under `carried:`.
+- A sell list may only use `carried:` lines. If a member shows "worn gear unknown" (the header says so too),
+  first get what that character wears from the player (a character-sheet screenshot or their list) and leave it
+  out; if you can't learn it, say so and don't give a sell list.
+- The camp chest is not included.
 - The avatar shows as `avatar (you)`; companions by their origin name.
 - Only items on party members are listed, so nothing an NPC holds can leak.
 - `saves -n 5` shows which save is newest; ask the player to quicksave first when the question is about right now.
