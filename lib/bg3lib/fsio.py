@@ -17,7 +17,7 @@ from . import config
 T = TypeVar("T")
 
 # Bump when a cached builder's output changes shape; every cache rebuilds.
-CACHE_VERSION = 9
+CACHE_VERSION = 10
 
 
 def read_bytes(path: Path, offset: int = 0, size: int = -1) -> bytes:

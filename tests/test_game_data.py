@@ -15,6 +15,7 @@ class GameData(unittest.TestCase):
         self.assertEqual(stats.chain("Target_TAD_BlackHole")[1], "Target_TADPOLE")
         self.assertIn("gravity", stats.description("Target_TAD_BlackHole"))
         self.assertEqual(templates.display_name("MAG_TheThorns_Trident"), "Nyrulna")
+        self.assertIn("Versatile", stats.field("MAG_TheThorns_Trident", "Weapon Properties"))  # names with spaces
 
     def test_origins_and_approval(self):
         from bg3lib.game import approvals, origins

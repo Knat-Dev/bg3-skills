@@ -7,7 +7,8 @@ from ..game import stats, templates, text
 from .common import short
 
 SHOWN_FIELDS = ("Rarity", "Slot", "UseCosts", "Cooldown", "SpellRoll", "SpellSuccess", "SpellFail", "SpellSaveDC",
-                "TargetRadius", "AreaRadius", "Damage", "DamageType", "Boosts", "BoostsOnEquipMainHand",
+                "TargetRadius", "AreaRadius", "Damage", "Damage Type", "VersatileDamage", "Weapon Properties",
+                "Proficiency Group", "ArmorClass", "Armor Type", "Boosts", "BoostsOnEquipMainHand",
                 "PassivesOnEquip", "StatusOnEquip", "Properties", "StatsFunctors", "Requirements")
 
 

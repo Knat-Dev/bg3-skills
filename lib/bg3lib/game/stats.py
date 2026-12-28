@@ -9,7 +9,7 @@ from . import paks, text
 
 _ENTRY = re.compile(r"\n(?=new entry )")
 _NAME = re.compile(r'new entry "([^"]+)"')
-_FIELD = re.compile(r'data "(\w+)" "([^"]*)"')
+_FIELD = re.compile(r'data "([^"]+)" "([^"]*)"')
 _USING = re.compile(r'using "([^"]+)"')
 _TYPE = re.compile(r'type "(\w+)"')
 _PARAM = re.compile(r"\[(\d+)\]")
